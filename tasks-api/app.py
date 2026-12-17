@@ -1,5 +1,6 @@
 import hashlib, hmac, os, secrets
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 from sqlalchemy import ForeignKey, create_engine, select
 from sqlalchemy.exc import IntegrityError
@@ -45,8 +46,10 @@ def hash_password(password: str, salt: str) -> str:
 def sha(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
-def current_user(authorization: str = Header(""), s: Session = Depends(db)) -> User:
-    token = authorization.removeprefix("Bearer ")
+bearer = HTTPBearer()
+
+def current_user(auth: HTTPAuthorizationCredentials = Depends(bearer), s: Session = Depends(db)) -> User:
+    token = auth.credentials
     user = s.scalar(select(User).where(User.token_hash == sha(token)))
     if not user:
         raise HTTPException(401, "Invalid token")
