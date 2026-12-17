@@ -1,0 +1,7 @@
+__pycache__/
+*.db
+*.joblib
+*.csv
+bin/
+obj/
+/test
