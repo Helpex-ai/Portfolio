@@ -8,7 +8,8 @@ URL = "https://remotive.com/api/remote-jobs"
 async def fetch(client: httpx.AsyncClient, query: str) -> list[dict]:
     r = await client.get(URL, params={"search": query})
     r.raise_for_status()
-    return r.json()["jobs"]
+    q = query.lower()
+    return [j for j in r.json()["jobs"] if q in (j["title"] + " " + " ".join(j.get("tags", []))).lower()]
 
 def unique(batches: list[list[dict]]) -> list[dict]:
     return list({job["id"]: job for batch in batches for job in batch}.values())
